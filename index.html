@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voile Protocol | Private Exit Liquidity</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505;
+            color: #d4d4d8; /* zinc-300 */
+            overflow-x: hidden;
+        }
+
+        /* Selection Colors */
+        ::selection {
+            background-color: rgba(99, 102, 241, 0.3); /* indigo-500/30 */
+            color: #c7d2fe; /* indigo-200 */
+        }
+
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes float-slow {
+            0%, 100% { transform: translate(-50%, 0px) rotate(0deg); }
+            50% { transform: translate(-50%, -30px) rotate(1deg); }
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+        @keyframes spin-slow {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slide-up {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-slow { animation: float-slow 10s ease-in-out infinite; }
+        .animate-pulse-subtle { animation: pulse-subtle 4s ease-in-out infinite; }
+        .animate-spin-slow { animation: spin-slow 30s linear infinite; }
+        .animate-fade-in-up { animation: fade-in-up 0.8s ease-out forwards; }
+        .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
+        .animate-slide-up { animation: slide-up 0.5s ease-out forwards; }
+
+        /* Hero Arch Specific Styles */
+        .hero-arch {
+            /* Updated to use #A15AFF (RGB: 161, 90, 255) */
+            /* Increased brightness/opacity for stronger glow */
+            background: linear-gradient(180deg, rgba(161, 90, 255, 0.35) 0%, rgba(0,0,0,0) 100%);
+            /* Intense outer glow + inset inner glow */
+            box-shadow: 0 -10px 120px -5px rgba(161, 90, 255, 0.9), 0 0 50px rgba(161, 90, 255, 0.4) inset;
+            filter: drop-shadow(0 0 20px rgba(161, 90, 255, 0.6));
+        }
+
+        /* Utility to hide scrollbar in modal content */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 border-b border-white/5 transition-all duration-300 bg-transparent py-5">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer">
+                <img src="VOILE PROTOCOL LOGO.jpg" alt="Voile Logo" class="w-10 h-10 rounded-lg shadow-[0_0_15px_rgba(161,90,255,0.3)] object-cover">
+                <span class="text-white font-medium tracking-tight text-lg">Voile</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400">
+                <a href="#" class="hover:text-white transition-colors">Architecture</a>
+                <a href="#" class="hover:text-white transition-colors">Miden Core</a>
+                <a href="#" class="hover:text-white transition-colors">Docs</a>
+                <button id="ai-btn-desktop" class="group flex items-center gap-2 text-indigo-400 hover:text-indigo-300 transition-colors">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 group-hover:animate-pulse"></i>
+                    AI Architect
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button class="group bg-white text-black px-5 py-2.5 rounded-full text-xs font-bold hover:bg-zinc-200 transition-all hover:shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                    Get Early Access
+                </button>
+                <button id="menu-btn" class="md:hidden text-zinc-400">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-[60] bg-[#050505] p-6 flex flex-col gap-6 hidden">
+        <div class="flex justify-between items-center">
+             <span class="text-white font-bold text-xl">Voile</span>
+             <button id="close-menu-btn"><i data-lucide="x" class="text-zinc-400 w-6 h-6"></i></button>
+        </div>
+        <a href="#" class="text-xl text-zinc-400">Architecture</a>
+        <a href="#" class="text-xl text-zinc-400">Docs</a>
+        <button id="ai-btn-mobile" class="text-xl text-indigo-400 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-5 h-5"></i> AI Architect
+        </button>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden min-h-screen flex flex-col justify-center">
+        
+        <!-- THE HOVERING ARCH -->
+        <div class="absolute top-[-10%] left-1/2 w-[140vw] h-[70vw] md:w-[120vw] md:h-[60vw] rounded-[50%] border-t-[3px] border-[#A15AFF] hero-arch animate-float-slow pointer-events-none z-0 opacity-100"></div>
+        <!-- Second inner arch -->
+        <div class="absolute top-[5%] left-1/2 w-[100vw] h-[50vw] rounded-[50%] border-t border-white/10 animate-float-slow pointer-events-none z-0 opacity-40" style="animation-delay: 1s;"></div>
+
+        <!-- Ambient Glow -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-100 z-0">
+            <div class="w-[800px] h-[800px] animate-pulse-subtle" style="background: radial-gradient(circle, rgba(161,90,255,0.3) 0%, rgba(0,0,0,0) 70%);"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 text-indigo-300 text-xs font-medium mb-10 hover:bg-indigo-500/15 transition-colors cursor-default animate-fade-in-up">
+                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-[pulse_2s_infinite]"></span>
+                Built on Miden Edge Architecture
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-5xl md:text-7xl lg:text-9xl font-medium tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-zinc-500 mb-8 drop-shadow-[0_0_40px_rgba(161,90,255,0.2)] animate-fade-in-up" style="animation-delay: 0.1s;">
+                Exit Silently. Settle Instantly.
+            </h1>
+            
+            <!-- Subtitle -->
+            <p className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto tracking-tight leading-relaxed mb-12 animate-fade-in-up" style="animation-delay: 0.2s;">
+                Generate unstake-exit transactions locally. Submit only a proof. <br class="hidden md:block"/>
+                <span class="text-indigo-200 font-medium">No signals. No validators observing.</span>
+                Just instant, private liquidity.
+            </p>
+
+            <!-- CTA Form -->
+            <div class="flex flex-col items-center justify-center gap-4 max-w-md mx-auto w-full mb-16 animate-fade-in-up" style="animation-delay: 0.3s;">
+                <form 
+                    action="https://formspree.io/f/xqarbjyp" 
+                    method="POST" 
+                    class="group flex w-full items-center p-1.5 bg-zinc-900/50 backdrop-blur-sm border border-white/10 rounded-full focus-within:ring-2 focus-within:ring-[#A15AFF]/50 transition-all shadow-2xl hover:border-white/20">
+                    <div class="pl-4 text-zinc-500 group-focus-within:text-[#A15AFF] transition-colors">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </div>
+                    <input 
+                        type="email" 
+                        name="email" 
+                        placeholder="name@company.com" 
+                        required 
+                        class="flex-1 bg-transparent border-none text-sm text-white placeholder-zinc-500 focus:ring-0 px-3 py-2 outline-none h-10 w-full">
+                    <button 
+                        type="submit" 
+                        class="bg-white text-black px-6 py-2 rounded-full text-sm font-bold hover:bg-zinc-200 transition-all whitespace-nowrap h-10 flex items-center gap-2">
+                        Access <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </button>
+                </form>
+                <div class="flex items-center gap-2 text-[10px] text-zinc-600">
+                    <i data-lucide="lock" class="w-3 h-3"></i>
+                    <span>Your email is stored privately on Miden</span>
+                </div>
+            </div>
+
+            <!-- UI Visualization (Floating Card) -->
+            <div className="relative max-w-2xl mx-auto mt-8 animate-fade-in-up" style="animation-delay: 0.5s;">
+                <div class="bg-zinc-900/40 backdrop-blur-xl border border-white/10 rounded-2xl p-6 relative shadow-2xl animate-float">
+                     <div class="flex justify-between items-center mb-6 border-b border-white/5 pb-4">
+                        <div class="flex gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/50"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500/20 border border-yellow-500/50"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500/20 border border-green-500/50"></div>
+                        </div>
+                        <div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                            Local Execution Environment
+                        </div>
+                    </div>
+                    <div class="space-y-4 font-mono text-xs text-left">
+                        <div class="flex justify-between text-zinc-400">
+                            <span>Generating Exit Note...</span>
+                            <span class="text-green-400 flex items-center gap-1">
+                                <i data-lucide="shield" class="w-3 h-3"></i> Encrypted
+                            </span>
+                        </div>
+                        <div class="w-full bg-zinc-800/50 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-[#A15AFF] h-full rounded-full w-[75%] shadow-[0_0_10px_rgba(161,90,255,0.5)]"></div>
+                        </div>
+                        <div class="p-3 bg-black/40 rounded border border-white/5 text-zinc-500 mt-2 flex items-center justify-between">
+                            <div>
+                                <span class="text-[#A15AFF]">zk_proof:</span> 0x7f...9a2b
+                            </div>
+                            <i data-lucide="check-circle-2" class="w-3 h-3 text-[#A15AFF]"></i>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Glow under card -->
+                <div class="absolute -inset-4 bg-[#A15AFF]/20 blur-3xl -z-10 rounded-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="py-24 border-t border-white/5 bg-zinc-900/10 relative z-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Feature 1 -->
+                <div class="bg-gradient-to-b from-white/5 to-transparent p-6 rounded-2xl border border-white/5 hover:border-[#A15AFF]/30 transition-all group">
+                    <div class="w-10 h-10 rounded-lg bg-zinc-900 flex items-center justify-center mb-4 text-zinc-400 group-hover:text-[#A15AFF] group-hover:scale-110 transition-all border border-white/5">
+                        <i data-lucide="eye-off" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-white font-medium text-lg mb-2">Intent Hidden</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Unstake requests are generated locally. No validator sees your timing or amount.</p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="bg-gradient-to-b from-white/5 to-transparent p-6 rounded-2xl border border-white/5 hover:border-[#A15AFF]/30 transition-all group">
+                    <div class="w-10 h-10 rounded-lg bg-zinc-900 flex items-center justify-center mb-4 text-zinc-400 group-hover:text-[#A15AFF] group-hover:scale-110 transition-all border border-white/5">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-white font-medium text-lg mb-2">Anti-Liquidation</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Prevents liquidation hunting. Observers cannot front-run your exit signal.</p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="bg-gradient-to-b from-white/5 to-transparent p-6 rounded-2xl border border-white/5 hover:border-[#A15AFF]/30 transition-all group">
+                    <div class="w-10 h-10 rounded-lg bg-zinc-900 flex items-center justify-center mb-4 text-zinc-400 group-hover:text-[#A15AFF] group-hover:scale-110 transition-all border border-white/5">
+                        <i data-lucide="file-key" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-white font-medium text-lg mb-2">Private Notes</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Terms are sealed in an encrypted 'exit note'. Only commitment is on-chain.</p>
+                </div>
+                <!-- Feature 4 -->
+                <div class="bg-gradient-to-b from-white/5 to-transparent p-6 rounded-2xl border border-white/5 hover:border-[#A15AFF]/30 transition-all group">
+                    <div class="w-10 h-10 rounded-lg bg-zinc-900 flex items-center justify-center mb-4 text-zinc-400 group-hover:text-[#A15AFF] group-hover:scale-110 transition-all border border-white/5">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-white font-medium text-lg mb-2">Atomic Swap</h3>
+                    <p class="text-sm text-zinc-500 leading-relaxed">Settlement repays LPs automatically through scripted note transfers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Miden Architecture Section -->
+    <section class="py-32 relative">
+         <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl md:text-5xl font-medium tracking-tight text-white mb-6">Powered by Miden.</h2>
+                    <p class="text-zinc-400 text-lg mb-12">Voile isn't just a privacy wrapper. It leverages Miden's native edge-execution architecture to fundamentally change how exits work.</p>
+                    
+                    <div class="space-y-8">
+                        <div class="flex gap-6 group">
+                            <div class="flex-shrink-0 w-px bg-zinc-800 h-auto relative">
+                                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full group-hover:bg-[#A15AFF] transition-colors"></div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl text-white font-medium mb-2 group-hover:text-[#A15AFF] transition-colors">Local Execution</h3>
+                                <p class="text-zinc-500 text-sm">Computation happens off-chain on your device.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="flex-shrink-0 w-px bg-zinc-800 h-auto relative">
+                                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full group-hover:bg-[#A15AFF] transition-colors"></div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl text-white font-medium mb-2 group-hover:text-[#A15AFF] transition-colors">Zero-Knowledge Proofs</h3>
+                                <p class="text-zinc-500 text-sm">Submit only a ZK proof to verify rights to exit.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 group">
+                            <div class="flex-shrink-0 w-px bg-zinc-800 h-auto relative">
+                                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-zinc-900 border border-zinc-700 rounded-full group-hover:bg-[#A15AFF] transition-colors"></div>
+                            </div>
+                            <div>
+                                <h3 class="text-xl text-white font-medium mb-2 group-hover:text-[#A15AFF] transition-colors">Scripted Note Transfers</h3>
+                                <p class="text-zinc-500 text-sm">LPs advance stablecoins blindly via smart notes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Code Graphic -->
+                <div class="bg-[#0A0A0A] border border-white/10 rounded-2xl p-8 relative overflow-hidden group hover:shadow-2xl hover:shadow-[#A15AFF]/10 transition-all">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <i data-lucide="cpu" class="w-32 h-32 text-[#A15AFF]"></i>
+                    </div>
+                    <div class="font-mono text-xs text-zinc-400 space-y-4 relative z-10">
+                        <div class="flex gap-2 text-zinc-600 border-b border-white/5 pb-2 mb-4">
+                            <span>// Miden Note Execution</span>
+                        </div>
+                        <div>
+                            <span class="text-purple-400">struct</span> <span class="text-yellow-200">ExitNote</span> {
+                        </div>
+                        <div class="pl-4 border-l border-white/5 ml-1">
+                            <span class="text-zinc-500">inputs:</span> [<span class="text-green-400">encrypted_amount</span>, <span class="text-green-400">owner_hash</span>],
+                        </div>
+                        <div class="pl-4 border-l border-white/5 ml-1">
+                            <span class="text-zinc-500">script:</span> <span class="text-blue-300">begin</span>
+                        </div>
+                        <div class="pl-8 text-zinc-500 border-l border-white/5 ml-1">
+                             # Verify ownership proof<br/>
+                             mem_load.0 padw hperm
+                        </div>
+                        <div class="pl-8 text-zinc-300 border-l border-white/5 ml-1">
+                             # Blindly swap assets<br/>
+                             exec.settle_blind_swap
+                        </div>
+                        <div class="pl-4 border-l border-white/5 ml-1">
+                            <span class="text-blue-300">end</span>
+                        </div>
+                        <div>}</div>
+                        
+                        <div class="mt-6 p-3 bg-[#A15AFF]/10 border border-[#A15AFF]/20 rounded text-[#A15AFF] flex items-center gap-2">
+                             <div class="w-2 h-2 rounded-full bg-[#A15AFF] animate-pulse"></div>
+                             Verified ZK Proof
+                        </div>
+                    </div>
+                </div>
+            </div>
+         </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-[#020202] py-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+           <div class="flex items-center gap-2">
+             <img src="VOILE PROTOCOL LOGO.jpg" alt="Voile Logo" class="w-6 h-6 rounded-sm object-cover">
+             <span class="text-zinc-400 text-sm">Voile Protocol</span>
+           </div>
+           <p class="text-zinc-600 text-xs">© 2024 Voile Protocol. Built on Miden.</p>
+           <div class="flex gap-6 text-zinc-500 text-xs">
+              <a href="https://x.com/voileprotocol" target="_blank" class="hover:text-white">Twitter</a>
+              <a href="#" class="hover:text-white">GitHub</a>
+              <a href="#" class="hover:text-white">Discord</a>
+           </div>
+        </div>
+    </footer>
+
+    <!-- AI Architect Modal -->
+    <div id="ai-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-lg hidden opacity-0 transition-opacity duration-300">
+        <div class="w-full max-w-2xl bg-[#09090b] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transform transition-transform duration-300 scale-95" id="ai-modal-content">
+            <!-- Header -->
+            <div class="bg-zinc-950 p-4 border-b border-white/10 flex justify-between items-center">
+                <div class="flex items-center gap-2 text-[#A15AFF]">
+                    <i data-lucide="terminal" class="w-4.5 h-4.5"></i>
+                    <span class="font-mono font-bold tracking-wider uppercase text-sm">Voile Architect AI</span>
+                </div>
+                <button id="close-modal-btn" class="text-zinc-500 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-6 overflow-y-auto flex-1 space-y-6 no-scrollbar" id="modal-body">
+                <!-- Empty State -->
+                <div id="empty-state" class="text-center py-10 opacity-50">
+                    <div class="mx-auto mb-4 text-[#A15AFF]/50 flex justify-center">
+                        <i data-lucide="cpu" class="w-12 h-12"></i>
+                    </div>
+                    <p class="text-zinc-400">Describe your exit strategy. The Architect will generate a private note structure.</p>
+                    <p class="text-xs text-zinc-600 mt-2">Example: "I want to exit 5000 USDC into ETH without alerting sniper bots."</p>
+                </div>
+
+                <!-- Input Area -->
+                <div class="relative">
+                    <textarea id="ai-prompt" placeholder="Initialize private intent strategy..." class="w-full bg-black border border-white/10 rounded-xl p-4 text-zinc-200 placeholder-zinc-700 focus:outline-none focus:border-[#A15AFF]/50 focus:ring-1 focus:ring-[#A15AFF]/50 transition-all font-mono text-sm h-32 resize-none"></textarea>
+                    <button id="generate-btn" class="absolute bottom-4 right-4 bg-white text-black hover:bg-zinc-200 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Generate
+                    </button>
+                </div>
+
+                <!-- Error Message -->
+                <div id="error-message" class="text-red-400 text-sm text-center bg-red-900/10 p-3 rounded-lg border border-red-500/20 hidden"></div>
+
+                <!-- Results -->
+                <div id="ai-results" class="space-y-4 hidden animate-slide-up">
+                    <div class="flex items-center gap-2 text-xs font-bold text-[#A15AFF] uppercase tracking-widest mb-2">
+                        <i data-lucide="lock" class="w-3 h-3"></i> Generated Note Structure
+                    </div>
+                    <div class="bg-black rounded-xl border border-[#A15AFF]/20 p-4 relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-2 opacity-30 group-hover:opacity-100 transition-opacity">
+                            <div class="text-[10px] text-[#A15AFF] border border-[#A15AFF]/30 px-2 py-0.5 rounded">MIDEN_NOTE_V1</div>
+                        </div>
+                        <pre id="json-output" class="font-mono text-xs text-indigo-200 overflow-x-auto"></pre>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs font-bold text-green-400 uppercase tracking-widest mb-2 mt-6">
+                        <i data-lucide="shield" class="w-3 h-3"></i> Privacy Audit
+                    </div>
+                    <div id="text-output" class="bg-green-900/10 border border-green-500/20 p-4 rounded-xl text-sm text-zinc-300 leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- Navigation Logic ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('bg-[#050505]/90', 'backdrop-blur-md', 'py-3');
+                navbar.classList.remove('bg-transparent', 'py-5');
+            } else {
+                navbar.classList.remove('bg-[#050505]/90', 'backdrop-blur-md', 'py-3');
+                navbar.classList.add('bg-transparent', 'py-5');
+            }
+        });
+
+        // --- Mobile Menu Logic ---
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuBtn = document.getElementById('menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+
+        // --- AI Modal Logic ---
+        const aiModal = document.getElementById('ai-modal');
+        const aiModalContent = document.getElementById('ai-modal-content');
+        const aiBtns = [document.getElementById('ai-btn-desktop'), document.getElementById('ai-btn-mobile')];
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const promptInput = document.getElementById('ai-prompt');
+        const errorMessage = document.getElementById('error-message');
+        const aiResults = document.getElementById('ai-results');
+        const emptyState = document.getElementById('empty-state');
+        const jsonOutput = document.getElementById('json-output');
+        const textOutput = document.getElementById('text-output');
+        const apiKey = ""; // Set by environment
+
+        const openModal = () => {
+            aiModal.classList.remove('hidden');
+            // Allow layout to calculate before adding opacity for transition
+            setTimeout(() => {
+                aiModal.classList.remove('opacity-0');
+                aiModalContent.classList.remove('scale-95');
+                aiModalContent.classList.add('scale-100');
+            }, 10);
+            mobileMenu.classList.add('hidden'); // Close mobile menu if open
+        };
+
+        const closeModal = () => {
+            aiModal.classList.add('opacity-0');
+            aiModalContent.classList.remove('scale-100');
+            aiModalContent.classList.add('scale-95');
+            setTimeout(() => {
+                aiModal.classList.add('hidden');
+            }, 300); // Wait for transition
+        };
+
+        aiBtns.forEach(btn => btn?.addEventListener('click', openModal));
+        closeModalBtn.addEventListener('click', closeModal);
+
+        // --- AI Logic ---
+        generateBtn.addEventListener('click', async () => {
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            // UI Loading State
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="animate-spin">⟳</span> Generating...';
+            errorMessage.classList.add('hidden');
+            aiResults.classList.add('hidden');
+            emptyState.classList.add('hidden');
+
+            const systemPrompt = `You are the Voile Protocol AI Architect. Voile is a private exit-liquidity layer built on Miden.
+            The user will describe a DeFi exit strategy or intent (e.g., "sell 500 USDC for ETH").
+            
+            You must output a JSON response containing two main fields:
+            1. "note_structure": A pseudo-code JSON representation of a Miden Note for this private transaction. Fields to include: "asset" (public), "amount" (encrypted/hidden), "recipient" (hashed), "serial_num" (hidden).
+            2. "analysis": A short, technical paragraph explaining why executing this via Voile is safer than a public mempool (mention slippage, MEV, or visibility).
+
+            Strictly formatted JSON. No markdown backticks.`;
+
+            try {
+                // Exponential backoff retry logic (Simulation)
+                const fetchWithRetry = async (retries = 3, delay = 1000) => {
+                    try {
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: prompt }] }],
+                                systemInstruction: { parts: [{ text: systemPrompt }] },
+                                generationConfig: { responseMimeType: "application/json" }
+                            })
+                        });
+                        
+                        if (!res.ok) throw new Error(res.statusText);
+                        return await res.json();
+                    } catch (err) {
+                        if (retries > 0) {
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            return fetchWithRetry(retries - 1, delay * 2);
+                        }
+                        throw err;
+                    }
+                };
+
+                const data = await fetchWithRetry();
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (aiText) {
+                    const parsed = JSON.parse(aiText);
+                    jsonOutput.textContent = JSON.stringify(parsed.note_structure, null, 2);
+                    textOutput.textContent = parsed.analysis;
+                    aiResults.classList.remove('hidden');
+                }
+            } catch (err) {
+                errorMessage.textContent = "Architect is offline. Please try again.";
+                errorMessage.classList.remove('hidden');
+                console.error(err);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Generate';
+                lucide.createIcons(); // Re-init icons for the button
+            }
+        });
+
+        // Form submission handling
+        const form = document.querySelector('form');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent default form submission
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' },
+                });
+
+                if (response.ok) {
+                    alert('Thank you! Your email has been submitted.');
+                    form.reset(); // Clear the form
+                } else {
+                    alert('Oops! Something went wrong. Please try again.');
+                }
+            } catch (error) {
+                alert('An error occurred. Please try again.');
+                console.error(error);
+            }
+        });
+    </script>
+</body>
+</html>
